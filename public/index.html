@@ -1,0 +1,2558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Terminology Workspace v3.2</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-base: #080c16;
+            --bg-sidebar: #0b1120;
+            --bg-card: rgba(15, 23, 42, 0.65);
+            --bg-input: rgba(7, 10, 19, 0.8);
+            
+            --border-color: rgba(255, 255, 255, 0.05);
+            --border-hover: rgba(56, 189, 248, 0.2);
+            --border-active: rgba(56, 189, 248, 0.4);
+            
+            --color-primary: #38bdf8;
+            --color-primary-glow: rgba(56, 189, 248, 0.15);
+            --color-violet: #8b5cf6;
+            --color-violet-glow: rgba(139, 92, 246, 0.15);
+            
+            --color-success: #10b981;
+            --color-success-glow: rgba(16, 185, 129, 0.1);
+            --color-warning: #f59e0b;
+            --color-warning-glow: rgba(245, 158, 11, 0.1);
+            --color-danger: #ef4444;
+            --color-danger-glow: rgba(239, 68, 68, 0.1);
+            
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --text-bright: #ffffff;
+            
+            --font-ui: 'Inter', sans-serif;
+            --font-title: 'Outfit', sans-serif;
+            --font-code: 'JetBrains Mono', monospace;
+            
+            --radius-card: 12px;
+            --radius-input: 8px;
+            
+            --transition-speed: 0.25s;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-ui);
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.5;
+        }
+
+        /* Disguise Panic Screen */
+        #panic-screen {
+            display: none;
+            width: 100vw;
+            height: 100vh;
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            font-family: 'Consolas', 'Courier New', monospace;
+            padding: 20px;
+            font-size: 14px;
+            line-height: 1.6;
+            overflow: auto;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 9999;
+        }
+
+        .panic-tag { color: #569cd6; }
+        .panic-attr { color: #9cdcfe; }
+        .panic-string { color: #ce9178; }
+        .panic-comment { color: #6a9955; }
+        .panic-keyword { color: #c586c0; }
+
+        .sidebar-brand {
+            padding: 24px;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-brand h2 {
+            font-family: var(--font-title);
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-violet));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sidebar-brand span {
+            font-family: var(--font-code);
+            font-size: 0.7rem;
+            background-color: rgba(255, 255, 255, 0.05);
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+        }
+
+        .sidebar-nav {
+            padding: 20px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex-grow: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 16px;
+            border-radius: var(--radius-input);
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            border: 1px solid transparent;
+        }
+
+        .nav-item:hover {
+            color: var(--text-primary);
+            background-color: rgba(255, 255, 255, 0.02);
+            border-color: rgba(255, 255, 255, 0.03);
+        }
+
+        .nav-item.active {
+            color: var(--color-primary);
+            background-color: rgba(56, 189, 248, 0.06);
+            border-color: rgba(56, 189, 248, 0.15);
+            box-shadow: inset 0 0 10px rgba(56, 189, 248, 0.03);
+        }
+
+        .sidebar-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border-color);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-family: var(--font-code);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .panic-hint {
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 6px;
+        }
+        .panic-hint:hover {
+            color: var(--text-secondary);
+        }
+
+        /* Main Workspace Content */
+        main {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        header {
+            height: 70px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 32px;
+            background-color: rgba(11, 17, 32, 0.3);
+            backdrop-filter: blur(8px);
+        }
+
+        .header-title-block h1 {
+            font-family: var(--font-title);
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .header-title-block p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .system-stats {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .stat-badge {
+            background-color: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            min-width: 80px;
+        }
+
+        .stat-badge .stat-val {
+            font-family: var(--font-code);
+            font-size: 1rem;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+
+        .stat-badge .stat-lbl {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .workspace-body {
+            flex-grow: 1;
+            padding: 32px;
+            overflow-y: auto;
+            max-height: calc(100vh - 70px);
+        }
+
+        /* Card Elements */
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-card);
+            padding: 24px;
+            backdrop-filter: blur(16px);
+            margin-bottom: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            padding-bottom: 12px;
+        }
+
+        .card-header h3 {
+            font-family: var(--font-title);
+            font-size: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-header h3 i {
+            color: var(--color-primary);
+        }
+
+        /* Dashboard Overview layout */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Circular progress displays */
+        .progress-cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .circle-progress-card {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .circle-svg-wrap {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            margin-bottom: 12px;
+        }
+
+        .circle-svg-wrap svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .circle-bg {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.03);
+            stroke-width: 6;
+        }
+
+        .circle-val-path {
+            fill: none;
+            stroke-width: 6;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.6s ease-out;
+        }
+
+        .circle-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: var(--font-code);
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .circle-label {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .circle-sublabel {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Configuration Forms */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .input-text, select {
+            width: 100%;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-input);
+            padding: 10px 14px;
+            color: var(--text-primary);
+            font-family: var(--font-ui);
+            font-size: 0.9rem;
+            outline: none;
+            transition: all var(--transition-speed);
+        }
+
+        .input-text:focus, select:focus {
+            border-color: var(--color-primary);
+            box-shadow: 0 0 10px var(--color-primary-glow);
+        }
+
+        /* Domain focus selector checkboxes grid */
+        .domain-checkbox-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .domain-checkbox-card {
+            background-color: rgba(255, 255, 255, 0.01);
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+        }
+
+        .domain-checkbox-card:hover {
+            border-color: var(--border-hover);
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        .domain-checkbox-card.selected {
+            border-color: var(--color-primary);
+            background-color: rgba(56, 189, 248, 0.03);
+        }
+
+        .domain-checkbox-card input {
+            display: none;
+        }
+
+        .checkbox-custom-indicator {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+            border: 1px solid var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6rem;
+            color: transparent;
+        }
+
+        .domain-checkbox-card.selected .checkbox-custom-indicator {
+            background-color: var(--color-primary);
+            border-color: var(--color-primary);
+            color: var(--bg-base);
+        }
+
+        .domain-checkbox-card .info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .domain-checkbox-card .name {
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .domain-checkbox-card .code {
+            font-family: var(--font-code);
+            font-size: 0.65rem;
+            color: var(--text-muted);
+        }
+
+        /* Buttons styles */
+        .btn {
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 10px 18px;
+            border-radius: var(--radius-input);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all var(--transition-speed);
+        }
+
+        .btn:hover {
+            background-color: rgba(255, 255, 255, 0.08);
+            border-color: var(--text-muted);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-violet));
+            border: none;
+            color: white;
+            box-shadow: 0 4px 15px rgba(56, 189, 248, 0.2);
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(56, 189, 248, 0.3);
+        }
+
+        .btn-success {
+            background-color: var(--color-success);
+            border: none;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #0d9488;
+        }
+
+        .btn-danger {
+            background-color: var(--color-danger);
+            border: none;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #be123c;
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            border-color: var(--border-color);
+            color: var(--text-secondary);
+        }
+        .btn-secondary:hover {
+            color: var(--text-primary);
+            border-color: var(--border-active);
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.75rem;
+            border-radius: 6px;
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        /* Flashcard Engine Styles (Terminal Console) */
+        .console-workspace {
+            max-width: 750px;
+            margin: 0 auto;
+        }
+
+        .console-window {
+            background-color: rgba(7, 10, 19, 0.9);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+        }
+
+        .console-header-bar {
+            background-color: rgba(255, 255, 255, 0.02);
+            border-bottom: 1px solid var(--border-color);
+            padding: 10px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .console-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .console-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        .console-dot.close { background-color: var(--color-danger); }
+        .console-dot.min { background-color: var(--color-warning); }
+        .console-dot.max { background-color: var(--color-success); }
+
+        .console-title {
+            font-family: var(--font-code);
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            letter-spacing: 0.05em;
+        }
+
+        .console-body {
+            padding: 32px;
+            min-height: 380px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .console-progress-track {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            font-family: var(--font-code);
+        }
+
+        .console-progress-bar-bg {
+            background-color: rgba(255, 255, 255, 0.03);
+            height: 4px;
+            border-radius: 10px;
+            width: 100%;
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+
+        .console-progress-fill {
+            background: linear-gradient(to right, var(--color-primary), var(--color-violet));
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        /* Card state representations */
+        .step-label {
+            font-family: var(--font-code);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .step-label.new { color: var(--color-primary); }
+        .step-label.review { color: var(--color-warning); }
+
+        .term-large {
+            font-family: var(--font-title);
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: var(--text-bright);
+            margin-bottom: 12px;
+            text-shadow: 0 0 20px rgba(56, 189, 248, 0.1);
+        }
+
+        .term-pos {
+            font-family: var(--font-code);
+            font-style: italic;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 24px;
+        }
+
+        .term-definition {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.01);
+            border-left: 3px solid var(--color-primary);
+            padding: 8px 16px;
+            border-radius: 0 4px 4px 0;
+        }
+
+        /* Active recall components */
+        .context-panel {
+            background-color: rgba(255, 255, 255, 0.01);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 24px;
+        }
+
+        .context-subtitle {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .sentence-eng {
+            font-size: 1rem;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            line-height: 1.6;
+        }
+
+        .sentence-eng mark {
+            background-color: var(--color-primary-glow);
+            color: var(--color-primary);
+            padding: 1px 4px;
+            border-radius: 4px;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.3);
+            font-weight: 500;
+        }
+
+        .sentence-chn {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .synonym-tag {
+            display: inline-block;
+            background-color: rgba(56, 189, 248, 0.08);
+            border: 1px solid rgba(56, 189, 248, 0.18);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            color: #38bdf8;
+            font-weight: 500;
+        }
+        
+        .collocation-tag {
+            display: inline-block;
+            background-color: rgba(139, 92, 246, 0.08);
+            border: 1px solid rgba(139, 92, 246, 0.18);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            color: #a78bfa;
+            font-weight: 500;
+        }
+
+        .synonym-tag i {
+            margin-right: 4px;
+            color: #38bdf8;
+        }
+
+        .collocation-tag i {
+            margin-right: 4px;
+            color: #a78bfa;
+        }
+
+        .terminal-input-group {
+            position: relative;
+            margin-top: auto;
+        }
+
+        .terminal-prompt-symbol {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-family: var(--font-code);
+            color: var(--color-primary);
+            font-size: 1.1rem;
+            pointer-events: none;
+        }
+
+        .terminal-input {
+            width: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 14px 16px 14px 38px;
+            color: var(--text-bright);
+            font-family: var(--font-code);
+            font-size: 1.1rem;
+            outline: none;
+            letter-spacing: 0.03em;
+            transition: all var(--transition-speed);
+        }
+
+        .terminal-input:focus {
+            border-color: var(--color-primary);
+            box-shadow: 0 0 15px var(--color-primary-glow);
+        }
+
+        .terminal-input.success {
+            border-color: var(--color-success);
+            box-shadow: 0 0 15px var(--color-success-glow);
+        }
+
+        .terminal-input.error {
+            border-color: var(--color-danger);
+            box-shadow: 0 0 15px var(--color-danger-glow);
+            animation: shake 0.35s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        .terminal-submit-tip {
+            font-family: var(--font-code);
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .btn-srs-rating {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: all var(--transition-speed);
+            text-align: center;
+        }
+
+        .btn-srs-rating .rating-lbl {
+            font-size: 0.85rem;
+            margin-bottom: 2px;
+        }
+
+        .btn-srs-rating .rating-sub {
+            font-size: 0.65rem;
+            opacity: 0.7;
+            font-weight: 400;
+        }
+
+        .rating-forgot {
+            background-color: var(--color-danger-glow);
+            border-color: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+        .rating-forgot:hover {
+            background-color: rgba(239, 68, 68, 0.2);
+        }
+
+        .rating-pass {
+            background-color: var(--color-warning-glow);
+            border-color: rgba(245, 158, 11, 0.2);
+            color: #fbbf24;
+        }
+        .rating-pass:hover {
+            background-color: rgba(245, 158, 11, 0.2);
+        }
+
+        .rating-easy {
+            background-color: var(--color-success-glow);
+            border-color: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+        }
+        .rating-easy:hover {
+            background-color: rgba(16, 185, 129, 0.2);
+        }
+
+        /* Database Corpus Table Styling */
+        .table-controls {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-search-wrap {
+            position: relative;
+            flex-grow: 1;
+            max-width: 350px;
+        }
+
+        .table-search-wrap i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .table-search-input {
+            width: 100%;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-input);
+            padding: 8px 12px 8px 32px;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            outline: none;
+        }
+
+        .table-search-input:focus {
+            border-color: var(--color-primary);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: rgba(0,0,0,0.15);
+            max-height: 550px;
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.85rem;
+        }
+
+        th {
+            background-color: rgba(11, 17, 32, 0.8);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 16px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-family: var(--font-title);
+            letter-spacing: 0.02em;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+            vertical-align: middle;
+        }
+
+        tr:hover td {
+            background-color: rgba(255, 255, 255, 0.01);
+        }
+
+        .td-word {
+            font-family: var(--font-code);
+            font-weight: 700;
+            color: var(--text-bright);
+        }
+
+        .td-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            border: 1px solid transparent;
+        }
+
+        .td-tag.new {
+            background-color: var(--color-primary-glow);
+            color: var(--color-primary);
+            border-color: rgba(56, 189, 248, 0.2);
+        }
+
+        .td-tag.learning {
+            background-color: var(--color-warning-glow);
+            color: var(--color-warning);
+            border-color: rgba(245, 158, 11, 0.2);
+        }
+
+        .td-tag.review {
+            background-color: var(--color-violet-glow);
+            color: var(--color-violet);
+            border-color: rgba(139, 92, 246, 0.2);
+        }
+
+        .td-tag.mastered {
+            background-color: var(--color-success-glow);
+            color: var(--color-success);
+            border-color: rgba(16, 185, 129, 0.2);
+        }
+
+        /* Acoustic Shadowing Studio */
+        .acoustic-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .acoustic-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .essay-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .essay-item {
+            background-color: rgba(255, 255, 255, 0.01);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+        }
+
+        .essay-item:hover {
+            border-color: var(--border-hover);
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        .essay-item.active {
+            border-color: var(--color-primary);
+            background-color: rgba(56, 189, 248, 0.04);
+        }
+
+        .essay-item h4 {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-bright);
+            margin-bottom: 4px;
+        }
+
+        .essay-item p {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .essay-content-window {
+            background-color: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 24px;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .essay-player-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 16px;
+            margin-bottom: 20px;
+        }
+
+        .timer-display {
+            font-family: var(--font-code);
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            text-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .timer-display i {
+            font-size: 1.2rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.5; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .timer-target-lbl {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .essay-body-text {
+            font-size: 1.05rem;
+            line-height: 1.8;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+            flex-grow: 1;
+        }
+
+        .essay-sentence {
+            padding: 2px 4px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .essay-sentence:hover {
+            background-color: rgba(255, 255, 255, 0.03);
+            color: var(--text-primary);
+        }
+
+        .essay-sentence.speaking-active {
+            background-color: var(--color-primary-glow);
+            color: var(--text-bright);
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.08);
+            border-left: 2px solid var(--color-primary);
+            padding-left: 6px;
+        }
+
+        .player-controls-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border-color);
+            padding-top: 16px;
+        }
+
+        .session-complete-banner {
+            display: none;
+            background-color: var(--color-success-glow);
+            border: 1px solid var(--color-success);
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 24px;
+            animation: slideDown 0.4s ease;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-10px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Panic Mode Mock Interface -->
+    <div id="panic-screen" onclick="togglePanic()">
+        <span class="panic-comment">// MOCK VPC SCHEMATICS COMPILING. KEYBOARD TOGGLE REGISTERED.</span><br>
+        <span class="panic-keyword">import</span> { databaseConnect, queryRunner } <span class="panic-keyword">from</span> <span class="panic-string">"@sys/db-driver"</span>;<br>
+        <span class="panic-keyword">import</span> { processMetricQueue } <span class="panic-keyword">from</span> <span class="panic-string">"@sys/metric-logger"</span>;<br><br>
+        
+        <span class="panic-keyword">const</span> <span class="panic-attr">CLUSTER_PARAMS</span> = {<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="panic-attr">host</span>: <span class="panic-string">"db-production-node-2.vpc.us-east-1.internal"</span>,<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="panic-attr">port</span>: <span class="panic-tag">5432</span>,<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="panic-attr">poolSize</span>: <span class="panic-tag">40</span>,<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="panic-attr">ssl</span>: <span class="panic-keyword">true</span>,<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="panic-attr">idleTimeoutMillis</span>: <span class="panic-tag">30000</span><br>
+        };<br><br>
+        
+        <span class="panic-keyword">async function</span> <span class="panic-tag">initializeClusterStream</span>(<span class="panic-attr">streamId</span>: <span class="panic-string">string</span>) {<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="panic-comment">// Verify interface index integrity</span><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="panic-keyword">const</span> <span class="panic-attr">connection</span> = <span class="panic-keyword">await</span> <span class="panic-tag">databaseConnect</span>(<span class="panic-attr">CLUSTER_PARAMS</span>);<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="panic-keyword">try</span> {<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="panic-comment">// Scan buffer channels</span><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.info(<span class="panic-string">"[SYS-DB] Swapping socket allocations for thread pool..."</span>);<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="panic-keyword">const</span> <span class="panic-attr">schemaDump</span> = <span class="panic-keyword">await</span> <span class="panic-tag">queryRunner</span>(<span class="panic-attr">connection</span>, <span class="panic-string">"SELECT * FROM pg_catalog.pg_tables;"</span>);<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="panic-keyword">if</span> (<span class="panic-attr">schemaDump</span>.<span class="panic-attr">rowCount</span> === <span class="panic-tag">0</span>) {<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="panic-keyword">throw new</span> <span class="panic-tag">Error</span>(<span class="panic-string">"VPC connection failed to fetch schema allocations."</span>);<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.log(<span class="panic-string">"[SYS-DB] Cache mapping completed. 248 relations updated."</span>);<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="panic-keyword">await</span> <span class="panic-tag">processMetricQueue</span>(<span class="panic-attr">streamId</span>);<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;} <span class="panic-keyword">catch</span> (<span class="panic-attr">err</span>) {<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.error(<span class="panic-string">"[CRITICAL] Kernel level panic avoided: "</span>, <span class="panic-attr">err</span>);<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;} <span class="panic-keyword">finally</span> {<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="panic-keyword">await</span> <span class="panic-attr">connection</span>.<span class="panic-tag">disconnect</span>();<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+        }<br><br>
+        <span class="panic-comment">// Active listeners monitoring port 9021...</span><br>
+        <span class="panic-comment">// Tap anywhere on this screen or press [Ctrl+B] to restore application workspace state.</span>
+    </div>
+
+    <!-- Main Workspace Content -->
+    <main>
+        <header>
+            <div style="display: flex; align-items: center; gap: 32px;">
+                <div class="sidebar-brand" onclick="togglePanic()" style="cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                    <h2 style="font-family: var(--font-title); font-size: 1.1rem; font-weight: 700; background: linear-gradient(135deg, var(--color-primary), var(--color-violet)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: 0.05em; line-height: 1; margin: 0;">SYS-LEXICON</h2>
+                    <span style="font-family: var(--font-code); font-size: 0.65rem; background-color: rgba(255, 255, 255, 0.05); padding: 2px 5px; border-radius: 4px; color: var(--text-muted); border: 1px solid var(--border-color); line-height: 1;">v3.2</span>
+                </div>
+                <nav style="display: flex; gap: 4px;">
+                    <a class="nav-item active" onclick="switchView('dashboard')" id="nav-dashboard" style="display: flex; align-items: center; gap: 6px; padding: 6px 12px; font-size: 0.8rem;">
+                        <i class="fa-solid fa-chart-line"></i> Dashboard
+                    </a>
+                    <a class="nav-item" onclick="switchView('console')" id="nav-console" style="display: flex; align-items: center; gap: 6px; padding: 6px 12px; font-size: 0.8rem;">
+                        <i class="fa-solid fa-terminal"></i> Console
+                    </a>
+                    <a class="nav-item" onclick="switchView('library')" id="nav-library" style="display: flex; align-items: center; gap: 6px; padding: 6px 12px; font-size: 0.8rem;">
+                        <i class="fa-solid fa-database"></i> Registry
+                    </a>
+                    <a class="nav-item" onclick="switchView('acoustic')" id="nav-acoustic" style="display: flex; align-items: center; gap: 6px; padding: 6px 12px; font-size: 0.8rem;">
+                        <i class="fa-solid fa-volume-high"></i> Acoustic
+                    </a>
+                    <a class="nav-item" onclick="switchView('settings')" id="nav-settings" style="display: flex; align-items: center; gap: 6px; padding: 6px 12px; font-size: 0.8rem;">
+                        <i class="fa-solid fa-sliders"></i> Config
+                    </a>
+                </nav>
+            </div>
+            
+            <div class="system-stats">
+                <div class="stat-badge" style="min-width: 70px; padding: 4px 10px; border-radius: 6px; display: flex; flex-direction: column; align-items: flex-end;">
+                    <div class="stat-val" id="top-total-count" style="font-family: var(--font-code); font-size: 0.9rem; font-weight: 700; line-height: 1.1;">0</div>
+                    <div class="stat-lbl" style="font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">TOTAL</div>
+                </div>
+                <div class="stat-badge" style="min-width: 70px; padding: 4px 10px; border-radius: 6px; display: flex; flex-direction: column; align-items: flex-end;">
+                    <div class="stat-val" id="top-queue-count" style="font-family: var(--font-code); font-size: 0.9rem; font-weight: 700; line-height: 1.1;">0</div>
+                    <div class="stat-lbl" style="font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">L-MEM</div>
+                </div>
+                <div class="stat-badge" style="min-width: 70px; padding: 4px 10px; border-radius: 6px; display: flex; flex-direction: column; align-items: flex-end;">
+                    <div class="stat-val" id="top-recall-count" style="font-family: var(--font-code); font-size: 0.9rem; font-weight: 700; line-height: 1.1;">0%</div>
+                    <div class="stat-lbl" style="font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">RECALL</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="workspace-body">
+            
+            <!-- VIEW: DASHBOARD -->
+            <div id="view-dashboard" class="app-view">
+                
+                <div style="max-width: 600px; margin: 40px auto 0 auto; text-align: center;">
+                    <div class="card" style="padding: 40px 32px; border: 1px solid var(--border-color); background-color: var(--bg-card); box-shadow: 0 20px 40px rgba(0,0,0,0.3); backdrop-filter: blur(16px); border-radius: 12px;">
+                        <div style="font-family: var(--font-code); font-size: 0.75rem; color: var(--color-primary); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 16px;">
+                            <i class="fa-solid fa-shield-halved"></i> SECURE TERMINOLOGY WORKSPACE
+                        </div>
+                        
+                        <h2 style="font-family: var(--font-title); font-size: 2.2rem; font-weight: 700; color: var(--text-bright); margin-bottom: 8px; letter-spacing: -0.01em;">
+                            Welcome, Operator.
+                        </h2>
+                        <p style="font-size: 0.85rem; color: var(--text-secondary); max-width: 450px; margin: 0 auto 36px; line-height: 1.6;">
+                            Lexical indices initialized. Focus weights calculated. Ready to synchronize daily buffers.
+                        </p>
+
+                        <!-- Minimalist Indicators Row -->
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 40px;">
+                            <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); padding: 16px 12px; border-radius: 10px;">
+                                <div style="font-family: var(--font-code); font-size: 1.4rem; font-weight: 700; color: var(--color-primary);" id="lbl-dash-new-left">30</div>
+                                <div style="font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 4px;">🆕 Allocations</div>
+                            </div>
+                            <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); padding: 16px 12px; border-radius: 10px;">
+                                <div style="font-family: var(--font-code); font-size: 1.4rem; font-weight: 700; color: var(--color-violet);" id="lbl-dash-rev-left">60</div>
+                                <div style="font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 4px;">🔁 Recalls</div>
+                            </div>
+                            <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); padding: 16px 12px; border-radius: 10px;">
+                                <div style="font-family: var(--font-code); font-size: 1.4rem; font-weight: 700; color: var(--color-success);" id="lbl-dash-list-left">0.0m</div>
+                                <div style="font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 4px;">⚡ Audio</div>
+                            </div>
+                        </div>
+
+                        <!-- Massive central button -->
+                        <button class="btn btn-primary" onclick="switchView('console')" style="width: 100%; padding: 18px 24px; font-size: 1.1rem; justify-content: center; font-family: var(--font-title); border-radius: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;">
+                            <i class="fa-solid fa-play"></i> START DAILY SESSION
+                        </button>
+                        
+                        <!-- Simple date tracer -->
+                        <div style="font-family: var(--font-code); font-size: 0.65rem; color: var(--text-muted); margin-top: 20px;" id="dashboard-date-str">
+                            CYCLE ID: ----
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- VIEW: STUDY ENGINE CONSOLE -->
+            <div id="view-console" class="app-view" style="display: none;">
+                <div class="console-workspace">
+                    <div class="console-window">
+                        <div class="console-header-bar" onclick="togglePanic()">
+                            <div class="console-dots">
+                                <div class="console-dot close"></div>
+                                <div class="console-dot min"></div>
+                                <div class="console-dot max"></div>
+                            </div>
+                            <div class="console-title" id="console-header-title">SYS-LEXICON // COMPILE_ENGINE_V3</div>
+                            <div style="width: 40px;"></div>
+                        </div>
+                        
+                        <div class="console-body">
+                            <!-- SESSION STATS AND BAR -->
+                            <div class="console-progress-track">
+                                <span id="lbl-session-state">BUFFER: LOADING...</span>
+                                <span id="lbl-session-counter">0 / 0</span>
+                            </div>
+                            <div class="console-progress-bar-bg">
+                                <div class="console-progress-fill" id="progress-bar-session"></div>
+                            </div>
+
+                            <!-- STUDY SCREEN MAIN AREA -->
+                            <div id="session-card-area" style="flex-grow: 1; display: flex; flex-direction: column;">
+                                
+                                <!-- Step 1: Mind Check -->
+                                <div id="card-step-1" style="text-align: center; margin-top: 20px; cursor: pointer; padding: 32px 24px; border: 1px dashed rgba(255,255,255,0.06); border-radius: 12px; transition: all var(--transition-speed); background-color: rgba(255,255,255,0.01);" 
+                                     onclick="handleCardStep1Click(event)" 
+                                     oncontextmenu="handleCardStep1RightClick(event)">
+                                    <div class="step-label new" id="step1-lbl-type"><i class="fa-solid fa-code-branch"></i> NEW SCHEMATICS INCOMING</div>
+                                    <div class="term-large" id="s1-word">...</div>
+                                    <div class="term-pos" id="s1-pos">...</div>
+                                    
+                                    <div style="margin-top: 40px;">
+                                        <button class="btn btn-primary" onclick="engineRevealStep2(); event.stopPropagation();">
+                                            <i class="fa-regular fa-eye"></i> Evaluate Memory Trace
+                                        </button>
+                                        
+                                        <!-- Interactive helper guide -->
+                                        <div style="font-family: var(--font-code); font-size: 0.75rem; color: var(--text-muted); margin-top: 20px; line-height: 1.7;">
+                                            <span style="color: var(--color-success); font-weight: 600;"><kbd style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1); padding: 2px 5px; border-radius: 4px; box-shadow: 0 1px 0 rgba(255,255,255,0.15)">Enter</kbd> / [鼠标右键]</span> = 认识 (直接跳过下一个) <br>
+                                            <span style="color: var(--color-primary); font-weight: 600;"><kbd style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1); padding: 2px 5px; border-radius: 4px; box-shadow: 0 1px 0 rgba(255,255,255,0.15)">空格 / ↓</kbd> / [鼠标左键]</span> = 模糊 (查看详情与手写拼写)
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Step 2: Context Detail -->
+                                <div id="card-step-2" style="display: none;">
+                                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+                                        <div>
+                                            <div class="term-large" id="s2-word" style="margin-bottom: 2px;">...</div>
+                                            <div class="term-pos" id="s2-pos" style="display: none;">...</div>
+                                        </div>
+                                        <button class="btn btn-secondary btn-sm" onclick="speakCurrentWord()">
+                                            <i class="fa-solid fa-volume-high"></i> Speak Voice
+                                        </button>
+                                    </div>
+                                    
+                                    <div class="term-definition" id="s2-definition">...</div>
+                                    
+                                    <!-- Association Grid (Synonyms & Collocations) -->
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+                                        <div style="background-color: rgba(255, 255, 255, 0.015); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column;">
+                                            <div class="context-subtitle" style="margin-bottom: 8px; display: flex; align-items: center; gap: 6px;"><i class="fa-solid fa-code-compare" style="color: var(--color-primary); font-size: 0.85rem;"></i> Substitutive Keys (Synonyms)</div>
+                                            <div id="s2-synonyms" style="display: flex; flex-wrap: wrap; gap: 6px;">
+                                                <!-- Filled by JS -->
+                                            </div>
+                                        </div>
+                                        <div style="background-color: rgba(255, 255, 255, 0.015); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column;">
+                                            <div class="context-subtitle" style="margin-bottom: 8px; display: flex; align-items: center; gap: 6px;"><i class="fa-solid fa-link" style="color: var(--color-violet); font-size: 0.85rem;"></i> Collocations (Grammatical Bindings)</div>
+                                            <div id="s2-collocations" style="display: flex; flex-wrap: wrap; gap: 6px;">
+                                                <!-- Filled by JS -->
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="context-panel">
+                                        <div class="context-subtitle">Context Schema Mapping</div>
+                                        <div class="sentence-eng" id="s2-sentence-eng">...</div>
+                                        <div class="sentence-chn" id="s2-sentence-chn">...</div>
+                                    </div>
+
+                                    <!-- Navigation Action -->
+                                    <div style="margin-top: auto; display: flex; gap: 12px;" id="s2-action-row">
+                                        <button class="btn btn-primary" style="width: 100%; justify-content: center;" onclick="engineRevealStep3()" id="btn-goto-s3">
+                                            <i class="fa-solid fa-keyboard"></i> Proceed to Spelling Check
+                                        </button>
+                                        <div id="srs-rating-row" style="display: none; width: 100%; gap: 12px;">
+                                            <button class="btn-srs-rating rating-forgot" onclick="rateCardSRS(1)">
+                                                <span class="rating-lbl"><i class="fa-regular fa-circle-xmark"></i> Forgot</span>
+                                                <span class="rating-sub">Reset Trace</span>
+                                            </button>
+                                            <button class="btn-srs-rating rating-pass" onclick="rateCardSRS(3)">
+                                                <span class="rating-lbl"><i class="fa-regular fa-circle-check"></i> Good</span>
+                                                <span class="rating-sub">Recalled Trace</span>
+                                            </button>
+                                            <button class="btn-srs-rating rating-easy" onclick="rateCardSRS(5)">
+                                                <span class="rating-lbl"><i class="fa-regular fa-star"></i> Easy</span>
+                                                <span class="rating-sub">Solid Trace</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Step 3: Spelling Check Terminal -->
+                                <div id="card-step-3" style="display: none; display: flex; flex-direction: column; flex-grow: 1;">
+                                    <div style="text-align: center; margin-bottom: 24px;">
+                                        <div class="step-label new"><i class="fa-solid fa-keyboard"></i> MUSCULAR INTEGRATION TEST</div>
+                                        <div class="term-definition" id="s3-definition" style="text-align: center; font-size: 1.1rem; border: none; background: rgba(255,255,255,0.02);">...</div>
+                                        <div style="font-size: 0.85rem; color: var(--text-secondary); max-width: 500px; margin: 0 auto;" id="s3-sentence-hint">
+                                            ...
+                                        </div>
+                                    </div>
+
+                                    <div class="terminal-input-group">
+                                        <span class="terminal-prompt-symbol">&gt;</span>
+                                        <input type="text" class="terminal-input" id="terminal-spell-field" placeholder="Enter corresponding token spelling to compile..." autocomplete="off" spellcheck="false">
+                                    </div>
+                                    
+                                    <div class="terminal-submit-tip">
+                                        <span>Press [Enter] to submit trace check</span>
+                                        <span style="cursor: pointer; text-decoration: underline;" onclick="speakCurrentWord()"><i class="fa-solid fa-volume-high"></i> Pronounce Token</span>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <!-- Session Finished View -->
+                            <div id="session-finished-area" style="display: none; text-align: center; margin-top: 40px; padding: 20px;">
+                                <div style="font-size: 4rem; color: var(--color-success); margin-bottom: 16px;">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                </div>
+                                <h2 style="font-family: var(--font-title); font-size: 1.6rem; font-weight: 700; margin-bottom: 8px;">Buffer Stack Synced</h2>
+                                <p style="color: var(--text-secondary); max-width: 500px; margin: 0 auto 32px;" id="finished-lbl-status">
+                                    You have completed today's target. System buffers are updated.
+                                </p>
+                                
+                                <div style="display: flex; justify-content: center; gap: 12px;">
+                                    <button class="btn btn-secondary" onclick="switchView('dashboard')">
+                                        <i class="fa-solid fa-chart-line"></i> Return to Terminal
+                                    </button>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: REGISTRY INDEX (DATABASE) -->
+            <div id="view-library" class="app-view" style="display: none;">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-list-ol"></i> Global Lexicon Registry</h3>
+                    </div>
+                    
+                    <div class="table-controls">
+                        <div class="table-search-wrap">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" class="table-search-input" id="registry-search" placeholder="Search tokens by spelling/translation..." oninput="filterRegistryTable()">
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px;">
+                            <select id="registry-filter-category" style="width: 160px; padding: 6px 12px; font-size: 0.8rem;" onchange="filterRegistryTable()">
+                                <option value="all">All Domains</option>
+                                <option value="environment">Ecosystems & Geo</option>
+                                <option value="education">Pedagogy & Cog</option>
+                                <option value="technology">Info Systems</option>
+                                <option value="society">Sociology</option>
+                                <option value="economics">Fiscal Markets</option>
+                                <option value="health">Bio-Clinical</option>
+                            </select>
+                            <select id="registry-filter-status" style="width: 140px; padding: 6px 12px; font-size: 0.8rem;" onchange="filterRegistryTable()">
+                                <option value="all">All Statuses</option>
+                                <option value="new">New (Unseen)</option>
+                                <option value="learning">Active Learning</option>
+                                <option value="review">Due (Review)</option>
+                                <option value="mastered">Mastered</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width: 25%;">Lexical Token</th>
+                                    <th style="width: 10%;">POS</th>
+                                    <th style="width: 15%;">Domain Filter</th>
+                                    <th style="width: 28%;">Translation Index</th>
+                                    <th style="width: 12%;">Repetition Trace</th>
+                                    <th style="width: 10%;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="registry-table-body">
+                                <!-- Filled by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: ACOUSTIC STUDIO (LISTENING) -->
+            <div id="view-acoustic" class="app-view" style="display: none;">
+                <div class="session-complete-banner" id="listening-complete-banner">
+                    <h4 style="color: var(--color-success); font-family: var(--font-title); font-size: 1.1rem; font-weight: 700; margin-bottom: 4px;">
+                        <i class="fa-solid fa-circle-check"></i> Acoustic Stream Calibration Synced!
+                    </h4>
+                    <p style="color: var(--text-secondary); font-size: 0.85rem;">
+                        You have finished your 20-minute daily listening target. Your academic comprehension parser is initialized.
+                    </p>
+                </div>
+
+                <div class="acoustic-layout">
+                    
+                    <!-- Left: Essay selection list -->
+                    <div>
+                        <div class="card" style="padding: 16px;">
+                            <div class="card-header" style="margin-bottom: 12px; padding-bottom: 8px;">
+                                <h3><i class="fa-solid fa-folder-open"></i> Stream Feeds</h3>
+                            </div>
+                            <div class="essay-list" id="acoustic-essay-list">
+                                <!-- Filled by JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Listening text player window -->
+                    <div>
+                        <div class="essay-content-window">
+                            <div class="essay-player-header">
+                                <div>
+                                    <h3 id="essay-play-title" style="font-family: var(--font-title); font-size: 1.1rem; font-weight: 600;">Ecosystem Dynamics</h3>
+                                    <p id="essay-play-category" style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">EC-01 Geo-Science Feed</p>
+                                </div>
+                                
+                                <div style="display: flex; gap: 24px; align-items: center;">
+                                    <div style="text-align: right;">
+                                        <div class="timer-target-lbl">Calibration Count</div>
+                                        <div class="timer-display" id="acoustic-timer">
+                                            <i class="fa-solid fa-circle-notch"></i> 20:00
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Highlights sentences in text body -->
+                            <div class="essay-body-text" id="essay-text-body-interactive">
+                                <!-- Split sentences filled by JS -->
+                            </div>
+
+                            <div class="player-controls-row">
+                                <div style="display: flex; gap: 10px;">
+                                    <button class="btn btn-primary" id="btn-listening-play" onclick="toggleListeningAudio()">
+                                        <i class="fa-solid fa-play"></i> Initialize Stream
+                                    </button>
+                                    <button class="btn btn-secondary" onclick="stopListeningAudio()">
+                                        <i class="fa-solid fa-stop"></i> Stop
+                                    </button>
+                                </div>
+
+                                <div style="display: flex; gap: 10px; align-items: center;">
+                                    <span style="font-size: 0.75rem; color: var(--text-secondary);">Playback Speed:</span>
+                                    <select id="listening-speed" style="width: 80px; padding: 4px 8px; font-size: 0.8rem;" onchange="updateListeningSpeed()">
+                                        <option value="0.75">0.75x</option>
+                                        <option value="0.85">0.85x</option>
+                                        <option value="1.0" selected>1.00x</option>
+                                        <option value="1.15">1.15x</option>
+                                        <option value="1.25">1.25x</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- VIEW: CONFIGURATION (SETTINGS) -->
+            <div id="view-settings" class="app-view" style="display: none;">
+                <div class="dashboard-grid">
+                    
+                    <div>
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-sliders"></i> Engine Configurations</h3>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="cfg-quota-new">Daily New Quota (Tokens)</label>
+                                    <input type="number" id="cfg-quota-new" class="input-text" min="10" max="50" value="25" onchange="saveConfigSettings()">
+                                </div>
+                                <div class="form-group">
+                                    <label for="cfg-quota-rev">Daily Review Quota (Tokens)</label>
+                                    <input type="number" id="cfg-quota-rev" class="input-text" min="20" max="120" value="60" onchange="saveConfigSettings()">
+                                </div>
+                            </div>
+                            
+                            <div class="form-group" style="margin-top: 10px;">
+                                <label>Domain Filters Focus Weight (Select Weak Topics)</label>
+                                <p style="font-size: 0.7rem; color: var(--text-muted); margin-bottom: 10px;">
+                                    Checked topics prioritize new word allocations. Keep unchecked items in active rotation at standard ratios.
+                                </p>
+                                <div class="domain-checkbox-grid" id="cfg-focus-grid">
+                                    <!-- Filled by JS -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-plus"></i> Inject Custom Token Trace</h3>
+                            </div>
+                            <p style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 16px;">
+                                Force custom academic terms into the registry index. They are placed into queue schedules according to global configuration logic.
+                            </p>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="add-word-spell">Token Spelling (English)</label>
+                                    <input type="text" id="add-word-spell" class="input-text" placeholder="e.g., equilibrium" autocomplete="off">
+                                </div>
+                                <div class="form-group">
+                                    <label for="add-word-category">Domain Filter Group</label>
+                                    <select id="add-word-category">
+                                        <option value="environment">Ecosystems & Geosciences</option>
+                                        <option value="education">Cognitive Science & Pedagogy</option>
+                                        <option value="technology">Information Systems & Tech</option>
+                                        <option value="society">Sociology & Demographics</option>
+                                        <option value="economics">Macroeconomics & Commerce</option>
+                                        <option value="health">Biological Sciences & Wellness</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="add-word-pos">POS</label>
+                                    <input type="text" id="add-word-pos" class="input-text" placeholder="e.g., n. / adj. / v.">
+                                </div>
+                                <div class="form-group">
+                                    <label for="add-word-definition">Chinese Translation Index</label>
+                                    <input type="text" id="add-word-definition" class="input-text" placeholder="e.g., 平衡，均衡">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="add-word-sentence">Academic Example Sentence (English)</label>
+                                <input type="text" id="add-word-sentence" class="input-text" placeholder="e.g., The system reached dynamic equilibrium after parameters normalized.">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="add-word-sentence-cn">Example Translation (Chinese)</label>
+                                <input type="text" id="add-word-sentence-cn" class="input-text" placeholder="e.g., 参数归一化后，系统达到了动态平衡。">
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="add-word-collocations">Collocations (Comma separated)</label>
+                                    <input type="text" id="add-word-collocations" class="input-text" placeholder="e.g., chemical equilibrium, unstable equilibrium">
+                                </div>
+                                <div class="form-group">
+                                    <label for="add-word-synonyms">Synonyms (Comma separated)</label>
+                                    <input type="text" id="add-word-synonyms" class="input-text" placeholder="e.g., stability, balance">
+                                </div>
+                            </div>
+
+                            <button class="btn btn-primary" onclick="injectCustomWord()">
+                                <i class="fa-solid fa-plus"></i> Compile Custom Token
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-floppy-disk"></i> Data Management</h3>
+                            </div>
+                            <p style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 16px;">
+                                Destructive recovery option to wipe and rebuild cache database index.
+                            </p>
+                            
+                            <div style="display: flex; flex-direction: column; gap: 12px;">
+                                <button class="btn btn-danger" onclick="triggerFactoryReset()" style="justify-content: center; width: 100%;">
+                                    <i class="fa-solid fa-radiation"></i> Wipe and Rebuild Database
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Global App Engine JavaScript (Full-Stack Sync API Client) -->
+    <script>
+        // App states
+        let state = {
+            config: {
+                quotaNew: 25,
+                quotaReview: 60,
+                focusCategories: []
+            },
+            corpus: [], // loaded from server
+            session: {
+                date: "",
+                newList: [],
+                reviewList: [],
+                activeQueue: [],
+                listeningSeconds: 0,
+                listeningGoalCompleted: false
+            },
+            currentView: "dashboard",
+            panicActive: false
+        };
+
+        // ------------------ API Helper Fetch Operations ------------------
+        
+        async function apiLoadDatabase() {
+            try {
+                // 1. Fetch corpus and configuration
+                const cRes = await fetch('/api/corpus');
+                const cData = await cRes.json();
+                state.config = cData.config;
+                state.corpus = cData.corpus;
+
+                // 2. Fetch or initialize today's session
+                const sRes = await fetch('/api/session');
+                const sData = await sRes.json();
+                state.session = sData;
+
+                updateGlobalStatsDisplay();
+                renderPriorityPanel();
+                updateDashboardCharts();
+            } catch (err) {
+                console.error("Database communication error:", err);
+            }
+        }
+
+        // ----------------- UI View Manager -----------------
+        function switchView(viewName) {
+            // Save any buffered listening time before switching
+            if (state.currentView === "acoustic") {
+                flushListeningBuffer();
+            }
+
+            document.querySelectorAll(".app-view").forEach(v => v.style.display = "none");
+            document.querySelectorAll(".nav-item").forEach(item => item.classList.remove("active"));
+
+            document.getElementById(`view-${viewName}`).style.display = "block";
+            document.getElementById(`nav-${viewName}`).classList.add("active");
+
+            const headerTitle = document.getElementById("header-title-text");
+            const headerSubtitle = document.getElementById("header-subtitle-text");
+ 
+            if (viewName === "dashboard") {
+                if (headerTitle) headerTitle.innerText = "Metrics Terminal";
+                if (headerSubtitle) headerSubtitle.innerText = "Real-time statistics on system lexicon database allocation and training progress.";
+                apiLoadDatabase().then(() => updateDashboardCharts());
+            } else if (viewName === "console") {
+                if (headerTitle) headerTitle.innerText = "Engine Workspace";
+                if (headerSubtitle) headerSubtitle.innerText = "Active learning buffer logic and space repetition spelling check trace console.";
+                initiateStudySession();
+            } else if (viewName === "library") {
+                if (headerTitle) headerTitle.innerText = "Registry Index";
+                if (headerSubtitle) headerSubtitle.innerText = "Global index grid for dictionary search, diagnostic metrics, and status override.";
+                renderRegistryTable();
+            } else if (viewName === "acoustic") {
+                if (headerTitle) headerTitle.innerText = "Acoustic Studio";
+                if (headerSubtitle) headerSubtitle.innerText = "Acoustic stream parsing deck. Read and listen to academic logs to tune ear nodes (20 min daily target).";
+                initAcousticStudio();
+            } else if (viewName === "settings") {
+                if (headerTitle) headerTitle.innerText = "Configuration";
+                if (headerSubtitle) headerSubtitle.innerText = "Set target priority weights, adjust database quotas, or serialize state registries.";
+                initSettingsView();
+            }
+
+            state.currentView = viewName;
+        }
+
+        // ----------------- Update Global Metrics -----------------
+        function updateGlobalStatsDisplay() {
+            const corpus = state.corpus;
+            const sessions = state.session;
+
+            document.getElementById("top-total-count").innerText = corpus.length;
+            document.getElementById("top-queue-count").innerText = sessions.activeQueue.length;
+
+            const graduatedCount = corpus.filter(w => w.status === "mastered").length;
+            const nonNew = corpus.filter(w => w.status !== "new").length;
+            const rateStr = nonNew > 0 ? Math.round((graduatedCount / nonNew) * 100) + "%" : "0%";
+            document.getElementById("top-recall-count").innerText = rateStr;
+        }
+
+        // ----------------- Panic Mode Toggle -----------------
+        function togglePanic() {
+            state.panicActive = !state.panicActive;
+            const panicScreen = document.getElementById("panic-screen");
+            
+            if (state.panicActive) {
+                panicScreen.style.display = "block";
+                document.title = "index.ts - Code Workspace";
+                stopListeningAudio();
+            } else {
+                panicScreen.style.display = "none";
+                document.title = "System Terminology Workspace v3.2";
+            }
+        }
+
+        document.addEventListener("keydown", function(e) {
+            if (e.ctrlKey && e.key === "b") {
+                e.preventDefault();
+                togglePanic();
+            }
+        });
+
+
+        // ----------------------------------------------------
+        // VIEW: DASHBOARD CONTROLLERS
+        // ----------------------------------------------------
+        
+        function updateDashboardCharts() {
+            const s = state.session;
+            if (!s) return;
+            
+            document.getElementById("dashboard-date-str").innerText = `CYCLE ID: ${s.date}`;
+
+            const newTotal = s.newList ? s.newList.length : 0;
+            const newLeftCount = s.activeQueue ? s.activeQueue.filter(item => item.mode === "new").length : 0;
+            document.getElementById("lbl-dash-new-left").innerText = `${newLeftCount} / ${newTotal}`;
+
+            const revTotal = s.reviewList ? s.reviewList.length : 0;
+            const revLeftCount = s.activeQueue ? s.activeQueue.filter(item => item.mode === "review").length : 0;
+            document.getElementById("lbl-dash-rev-left").innerText = `${revLeftCount} / ${revTotal}`;
+
+            const listMinutes = (s.listeningSeconds || 0) / 60;
+            document.getElementById("lbl-dash-list-left").innerText = `${listMinutes.toFixed(1)}m / 20.0m`;
+        }
+
+        function updateCircleRing() {}
+        function toggleCheckmark() {}
+        function renderPriorityPanel() {}
+
+
+        // ----------------------------------------------------
+        // VIEW: STUDY ENGINE CONSOLE CONTROLLERS
+        // ----------------------------------------------------
+        
+        let sessionQueue = []; 
+        let activeIdx = -1;
+
+        async function initiateStudySession() {
+            // Force pull fresh session data from server first
+            const sRes = await fetch('/api/session');
+            state.session = await sRes.json();
+            
+            const q = state.session.activeQueue;
+            
+            if (q.length === 0) {
+                document.getElementById("session-card-area").style.display = "none";
+                document.getElementById("session-finished-area").style.display = "block";
+                document.getElementById("finished-lbl-status").innerText = "All buffers synchronized. You have cleared today's allocations and review queues.";
+                return;
+            }
+
+            document.getElementById("session-card-area").style.display = "flex";
+            document.getElementById("session-finished-area").style.display = "none";
+
+            sessionQueue = [...q];
+            activeIdx = 0;
+            loadSessionCard();
+        }
+
+        function loadSessionCard() {
+            if (activeIdx < 0 || activeIdx >= sessionQueue.length) {
+                // Done with this batch, pull fresh sync state from server
+                initiateStudySession();
+                return;
+            }
+
+            const currentSessionItem = sessionQueue[activeIdx];
+            const wordItem = state.corpus.find(w => w.id === currentSessionItem.id);
+            
+            if (!wordItem) {
+                activeIdx++;
+                loadSessionCard();
+                return;
+            }
+
+            const total = state.session.newList.length + state.session.reviewList.length;
+            const left = sessionQueue.length;
+            const processed = total - left;
+            const pct = (processed / total) * 100;
+
+            document.getElementById("lbl-session-counter").innerText = `${processed + 1} / ${total}`;
+            document.getElementById("progress-bar-session").style.width = `${pct}%`;
+
+            document.getElementById("card-step-1").style.display = "none";
+            document.getElementById("card-step-2").style.display = "none";
+            document.getElementById("card-step-3").style.display = "none";
+
+            const isReviewMode = currentSessionItem.mode === "review";
+            
+            if (isReviewMode) {
+                document.getElementById("lbl-session-state").innerText = "BUFFER: REFINING OVERDUE SCHEMA";
+            } else {
+                document.getElementById("lbl-session-state").innerText = "BUFFER: REGISTERING NEW ALLOCATION";
+            }
+
+            document.getElementById("s1-word").innerHTML = `${wordItem.word} <span style="font-family: var(--font-ui); font-size: 1.1rem; color: var(--text-muted); font-weight: 400; margin-left: 14px; display: inline-flex; gap: 8px; align-items: center; vertical-align: middle;"><span style="font-size: 0.75rem; font-weight: 600; color: #3b82f6; background: rgba(59,130,246,0.1); padding: 2px 6px; border-radius: 4px;">UK</span> ${wordItem.phonetic_uk || ''} <span style="font-size: 0.75rem; font-weight: 600; color: #ec4899; background: rgba(236,72,153,0.1); padding: 2px 6px; border-radius: 4px; margin-left: 4px;">US</span> ${wordItem.phonetic_us || ''}</span>`;
+            document.getElementById("s1-pos").innerText = wordItem.pos;
+            const step1Lbl = document.getElementById("step1-lbl-type");
+            
+            if (isReviewMode) {
+                step1Lbl.className = "step-label review";
+                step1Lbl.innerHTML = `<i class="fa-solid fa-rotate"></i> RECALL TESTING OVERDUE ITEM [EF:${wordItem.easeFactor.toFixed(2)}]`;
+            } else {
+                step1Lbl.className = "step-label new";
+                step1Lbl.innerHTML = `<i class="fa-solid fa-plus-circle"></i> NEW SCHEMATIC [${wordItem.category.toUpperCase()}]`;
+            }
+ 
+            currentSessionItem.step = 1;
+            document.getElementById("card-step-1").style.display = "block";
+            
+            if (!isReviewMode) {
+                setTimeout(() => { speakWord(wordItem.word); }, 300);
+            }
+        }
+ 
+        function engineRevealStep2() {
+            const currentSessionItem = sessionQueue[activeIdx];
+            const wordItem = state.corpus.find(w => w.id === currentSessionItem.id);
+            const isReviewMode = currentSessionItem.mode === "review";
+ 
+            document.getElementById("card-step-1").style.display = "none";
+            document.getElementById("card-step-2").style.display = "block";
+            currentSessionItem.step = 2;
+ 
+            document.getElementById("s2-word").innerHTML = `${wordItem.word} <div style="font-family: var(--font-ui); font-size: 0.95rem; color: var(--text-muted); font-weight: 400; margin-top: 8px; display: flex; gap: 12px; align-items: center;"><span><span style="font-size: 0.72rem; font-weight: 600; color: #3b82f6; background: rgba(59,130,246,0.1); padding: 2px 5px; border-radius: 3px; margin-right: 4px;">UK</span> ${wordItem.phonetic_uk || ''}</span><span><span style="font-size: 0.72rem; font-weight: 600; color: #ec4899; background: rgba(236,72,153,0.1); padding: 2px 5px; border-radius: 3px; margin-right: 4px;">US</span> ${wordItem.phonetic_us || ''}</span></div>`;
+            document.getElementById("s2-pos").style.display = "none";
+            document.getElementById("s2-definition").innerHTML = `<span style="font-family: var(--font-code); font-style: italic; font-size: 0.95rem; color: var(--color-primary); margin-right: 10px; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(56, 189, 248, 0.15); display: inline-block; vertical-align: middle;">${wordItem.pos}</span><span style="vertical-align: middle;">${wordItem.definition}</span>`;
+            
+            let markedSentence = wordItem.sentence.replace(
+                new RegExp(`\\b${wordItem.word}\\b`, "i"), 
+                `<mark>${wordItem.word}</mark>`
+            );
+            document.getElementById("s2-sentence-eng").innerHTML = markedSentence;
+            document.getElementById("s2-sentence-chn").innerText = wordItem.sentence_cn;
+ 
+            const synWrap = document.getElementById("s2-synonyms");
+            synWrap.innerHTML = "";
+            wordItem.synonyms.forEach(syn => {
+                const span = document.createElement("span");
+                span.className = "synonym-tag";
+                span.innerHTML = `<i class="fa-solid fa-code-compare"></i> ${syn}`;
+                synWrap.appendChild(span);
+            });
+ 
+            const collWrap = document.getElementById("s2-collocations");
+            collWrap.innerHTML = "";
+            wordItem.collocations.forEach(col => {
+                const span = document.createElement("span");
+                span.className = "collocation-tag";
+                span.innerHTML = `<i class="fa-solid fa-link"></i> ${col}`;
+                collWrap.appendChild(span);
+            });
+ 
+            const btnS3 = document.getElementById("btn-goto-s3");
+            const rowSrs = document.getElementById("srs-rating-row");
+ 
+            if (isReviewMode) {
+                btnS3.style.display = "none";
+                rowSrs.style.display = "flex";
+            } else {
+                btnS3.style.display = "block";
+                rowSrs.style.display = "none";
+            }
+ 
+            speakWord(wordItem.word);
+        }
+ 
+        function engineRevealStep3() {
+            const currentSessionItem = sessionQueue[activeIdx];
+            const wordItem = state.corpus.find(w => w.id === currentSessionItem.id);
+ 
+            document.getElementById("card-step-2").style.display = "none";
+            document.getElementById("card-step-3").style.display = "flex";
+            currentSessionItem.step = 3;
+ 
+            document.getElementById("s3-definition").innerHTML = `${wordItem.definition} <span style="font-family: var(--font-ui); font-size: 0.9rem; color: var(--text-muted); font-weight: 400; margin-left: 14px; display: inline-flex; gap: 8px; align-items: center; vertical-align: middle;"><span style="font-size: 0.7rem; font-weight: 600; color: #3b82f6; background: rgba(59,130,246,0.08); padding: 1px 4px; border-radius: 3px;">UK</span> ${wordItem.phonetic_uk || ''} <span style="font-size: 0.7rem; font-weight: 600; color: #ec4899; background: rgba(236,72,153,0.08); padding: 1px 4px; border-radius: 3px; margin-left: 2px;">US</span> ${wordItem.phonetic_us || ''}</span>`;
+            
+            const blank = "______";
+            let blankSentence = wordItem.sentence.replace(new RegExp(`\\b${wordItem.word}\\b`, "i"), `[ ${blank} ]`);
+            document.getElementById("s3-sentence-hint").innerText = blankSentence;
+
+            const inputField = document.getElementById("terminal-spell-field");
+            inputField.value = "";
+            inputField.className = "terminal-input";
+            
+            setTimeout(() => { inputField.focus(); }, 100);
+        }
+
+        async function rateCardSRS(quality) {
+            const currentSessionItem = sessionQueue[activeIdx];
+            
+            try {
+                // Post review rating to server
+                const res = await fetch('/api/word/review', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: currentSessionItem.id, quality: quality })
+                });
+                
+                const data = await res.json();
+                state.session = data.session;
+
+                // Sync local word item state
+                const wordIdx = state.corpus.findIndex(w => w.id === data.word.id);
+                if (wordIdx !== -1) {
+                    state.corpus[wordIdx] = data.word;
+                }
+
+                updateGlobalStatsDisplay();
+                sessionQueue = [...state.session.activeQueue];
+                loadSessionCard();
+            } catch (err) {
+                console.error("Failed to post rating", err);
+            }
+        }
+
+        // Listen for keyboard spelling submit
+        document.getElementById("terminal-spell-field").addEventListener("keydown", async function(e) {
+            if (e.key === "Enter") {
+                const userVal = this.value.trim().toLowerCase();
+                const currentSessionItem = sessionQueue[activeIdx];
+                const wordItem = state.corpus.find(w => w.id === currentSessionItem.id);
+                const correctVal = wordItem.word.trim().toLowerCase();
+
+                try {
+                    const res = await fetch('/api/word/spell-check', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ id: currentSessionItem.id, spelling: userVal })
+                    });
+                    
+                    const data = await res.json();
+                    state.session = data.session;
+
+                    if (data.success) {
+                        this.classList.add("success");
+                        speakWord(correctVal);
+                        
+                        const wordIdx = state.corpus.findIndex(w => w.id === data.word.id);
+                        if (wordIdx !== -1) {
+                            state.corpus[wordIdx] = data.word;
+                        }
+
+                        setTimeout(() => {
+                            updateGlobalStatsDisplay();
+                            sessionQueue = [...state.session.activeQueue];
+                            loadSessionCard();
+                        }, 800);
+                    } else {
+                        this.classList.add("error");
+                        speakWord(correctVal);
+                        this.value = correctVal; // show correct answer
+
+                        setTimeout(() => {
+                            this.classList.remove("error");
+                            this.value = "";
+                            sessionQueue = [...state.session.activeQueue];
+                            loadSessionCard();
+                        }, 1200);
+                    }
+                } catch (err) {
+                    console.error("Spellcheck communication error:", err);
+                }
+            }
+        });
+
+        // Step 1 Interaction Helper Callbacks
+        function handleCardStep1Click(event) {
+            // Left click triggers Blurry/Reveal Detail
+            engineRevealStep2();
+        }
+
+        function handleCardStep1RightClick(event) {
+            // Prevent native browser context menu
+            event.preventDefault();
+            engineRateStep1Recognized();
+        }
+
+        async function engineRateStep1Recognized() {
+            const currentSessionItem = sessionQueue[activeIdx];
+            if (!currentSessionItem) return;
+            
+            // Mark card as Mastered/Easy (grade 5) in database and proceed directly to next card
+            await rateCardSRS(5);
+        }
+
+        document.addEventListener("keydown", function(e) {
+            if (state.currentView !== "console" || state.panicActive) return;
+
+            const activeItem = sessionQueue[activeIdx];
+            if (!activeItem) return;
+
+            // If we are on Step 1 (Mind check / recall check)
+            if (activeItem.step === 1) {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    engineRateStep1Recognized(); // Mark as recognized & next card
+                } else if (e.key === " " || e.key === "ArrowDown" || e.key === "Escape") {
+                    e.preventDefault();
+                    engineRevealStep2(); // Mark as blurry / reveal details
+                }
+            } 
+            // If we are on Step 2 (Context details reveal)
+            else if (activeItem.step === 2) {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    if (activeItem.mode === "review") {
+                        rateCardSRS(3); // Mark as Good recall for review cards
+                    } else {
+                        engineRevealStep3(); // Proceed to spelling practice for new cards
+                    }
+                } else if (e.key === " " && document.activeElement !== document.getElementById("terminal-spell-field")) {
+                    e.preventDefault();
+                    speakCurrentWord(); // Pronounce word
+                }
+            }
+        });
+
+        function speakWord(word) {
+            if ("speechSynthesis" in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(word);
+                utterance.lang = "en-US";
+                utterance.rate = 0.9;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function speakCurrentWord() {
+            if (activeIdx >= 0 && activeIdx < sessionQueue.length) {
+                const currentSessionItem = sessionQueue[activeIdx];
+                const wordItem = state.corpus.find(w => w.id === currentSessionItem.id);
+                speakWord(wordItem.word);
+            }
+        }
+
+
+        // ----------------------------------------------------
+        // VIEW: REGISTRY INDEX (DATABASE SEARCH)
+        // ----------------------------------------------------
+        
+        function renderRegistryTable() {
+            const body = document.getElementById("registry-table-body");
+            body.innerHTML = "";
+
+            state.corpus.forEach(w => {
+                const tr = document.createElement("tr");
+                tr.id = `reg-tr-${w.id}`;
+
+                let statusBadge = "";
+                if (w.status === "new") statusBadge = '<span class="td-tag new">New Token</span>';
+                else if (w.status === "learning") statusBadge = '<span class="td-tag learning">Learning</span>';
+                else if (w.status === "review") statusBadge = '<span class="td-tag review">Due Queue</span>';
+                else statusBadge = '<span class="td-tag mastered">Mastered</span>';
+
+                tr.innerHTML = `
+                    <td class="td-word">
+                        ${w.word}
+                        <div style="font-family: var(--font-ui); font-size: 0.72rem; color: var(--text-muted); font-weight: 400; margin-top: 4px; display: flex; gap: 8px;">
+                            <span><span style="font-size: 0.65rem; font-weight: 600; color: #3b82f6; background: rgba(59,130,246,0.08); padding: 1px 3px; border-radius: 2px; margin-right: 3px;">UK</span>${w.phonetic_uk || ''}</span>
+                            <span><span style="font-size: 0.65rem; font-weight: 600; color: #ec4899; background: rgba(236,72,153,0.08); padding: 1px 3px; border-radius: 2px; margin-right: 3px;">US</span>${w.phonetic_us || ''}</span>
+                        </div>
+                    </td>
+                    <td style="font-family: var(--font-code); font-size: 0.75rem; color: var(--text-muted);">${w.pos}</td>
+                    <td style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary);">${w.category}</td>
+                    <td style="font-weight: 500;">${w.definition}</td>
+                    <td style="font-family: var(--font-code); font-size: 0.75rem;">Rep: ${w.repetitions} / Int: ${w.interval}d</td>
+                    <td>
+                        <div style="display: flex; gap: 6px;">
+                            <button class="btn btn-secondary btn-sm" style="padding: 4px 8px;" onclick="speakWord('${w.word}')"><i class="fa-solid fa-volume-high"></i></button>
+                            <button class="btn btn-danger btn-sm" style="padding: 4px 8px; background-color: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.15); color: #ef4444;" onclick="bypassWord(${w.id})"><i class="fa-solid fa-ban"></i></button>
+                        </div>
+                    </td>
+                `;
+                body.appendChild(tr);
+            });
+        }
+
+        function filterRegistryTable() {
+            const query = document.getElementById("registry-search").value.trim().toLowerCase();
+            const catFilter = document.getElementById("registry-filter-category").value;
+            const statusFilter = document.getElementById("registry-filter-status").value;
+
+            state.corpus.forEach(w => {
+                const tr = document.getElementById(`reg-tr-${w.id}`);
+                if (!tr) return;
+
+                let matchesQuery = w.word.toLowerCase().includes(query) || w.definition.toLowerCase().includes(query);
+                let matchesCategory = catFilter === "all" || w.category === catFilter;
+                
+                let matchesStatus = true;
+                if (statusFilter !== "all") {
+                    matchesStatus = w.status === statusFilter;
+                }
+
+                if (matchesQuery && matchesCategory && matchesStatus) {
+                    tr.style.display = "";
+                } else {
+                    tr.style.display = "none";
+                }
+            });
+        }
+
+        async function bypassWord(wordId) {
+            if (confirm("Exclude this token from daily queues and mark as fully verified?")) {
+                try {
+                    const res = await fetch(`/api/word/bypass/${wordId}`, { method: 'POST' });
+                    const data = await res.json();
+                    state.session = data.session;
+                    
+                    const word = state.corpus.find(w => w.id === wordId);
+                    if (word) {
+                        word.status = 'mastered';
+                    }
+
+                    renderRegistryTable();
+                    updateGlobalStatsDisplay();
+                } catch (err) {
+                    console.error("Exempting word failed:", err);
+                }
+            }
+        }
+
+
+        // ----------------------------------------------------
+        // VIEW: ACOUSTIC STUDIO (LISTENING CONSOLE)
+        // ----------------------------------------------------
+        
+        let currentEssay = null;
+        let sentencesToRead = [];
+        let sentenceIndex = -1;
+        let isListeningPlaying = false;
+        let listeningTimerInterval = null;
+        
+        // Batching listening logs
+        let listeningBufferSeconds = 0;
+
+        function initAcousticStudio() {
+            const essayContainer = document.getElementById("acoustic-essay-list");
+            essayContainer.innerHTML = "";
+
+            ACOUSTIC_ESSAYS.forEach((essay, idx) => {
+                const item = document.createElement("div");
+                item.className = "essay-item" + (currentEssay && currentEssay.id === essay.id ? " active" : "");
+                if (!currentEssay && idx === 0) {
+                    item.className = "essay-item active";
+                    currentEssay = essay;
+                }
+
+                item.onclick = function() {
+                    document.querySelectorAll(".essay-item").forEach(el => el.classList.remove("active"));
+                    item.classList.add("active");
+                    currentEssay = essay;
+                    loadAcousticEssay();
+                };
+
+                item.innerHTML = `
+                    <h4>${essay.title}</h4>
+                    <p>${essay.category}</p>
+                `;
+                essayContainer.appendChild(item);
+            });
+
+            loadAcousticEssay();
+            updateListeningTimerDisplay();
+        }
+
+        function loadAcousticEssay() {
+            if (!currentEssay) return;
+
+            stopListeningAudio();
+
+            document.getElementById("essay-play-title").innerText = currentEssay.title;
+            document.getElementById("essay-play-category").innerText = currentEssay.category;
+
+            sentencesToRead = currentEssay.text.match(/[^.!?]+[.!?]+/g) || [currentEssay.text];
+            sentenceIndex = 0;
+
+            const textWrap = document.getElementById("essay-text-body-interactive");
+            textWrap.innerHTML = "";
+
+            sentencesToRead.forEach((sentence, idx) => {
+                const span = document.createElement("span");
+                span.className = "essay-sentence";
+                span.id = `essay-sent-${idx}`;
+                span.innerText = sentence + " ";
+                
+                span.onclick = function() {
+                    jumpToSentence(idx);
+                };
+
+                textWrap.appendChild(span);
+            });
+        }
+
+        function updateListeningTimerDisplay() {
+            const timeVal = Math.max(1200 - state.session.listeningSeconds, 0); 
+            const mins = Math.floor(timeVal / 60);
+            const secs = timeVal % 60;
+            document.getElementById("acoustic-timer").innerHTML = `<i class="fa-solid fa-circle-notch"></i> ${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+            if (state.session.listeningSeconds >= 1200 && !state.session.listeningGoalCompleted) {
+                state.session.listeningGoalCompleted = true;
+                document.getElementById("listening-complete-banner").style.display = "block";
+            }
+        }
+
+        function toggleListeningAudio() {
+            if (isListeningPlaying) {
+                pauseListeningAudio();
+            } else {
+                startListeningAudio();
+            }
+        }
+
+        function startListeningAudio() {
+            if (sentenceIndex < 0 || sentenceIndex >= sentencesToRead.length) {
+                sentenceIndex = 0;
+            }
+
+            isListeningPlaying = true;
+            document.getElementById("btn-listening-play").innerHTML = `<i class="fa-solid fa-pause"></i> Pause Stream`;
+            
+            // Local ticker to accumulate time
+            if (!listeningTimerInterval) {
+                listeningTimerInterval = setInterval(function() {
+                    state.session.listeningSeconds += 1;
+                    listeningBufferSeconds += 1;
+                    updateListeningTimerDisplay();
+
+                    // Sync to backend database every 5 seconds
+                    if (listeningBufferSeconds >= 5) {
+                        flushListeningBuffer();
+                    }
+                }, 1000);
+            }
+
+            speakNextSentence();
+        }
+
+        async function flushListeningBuffer() {
+            if (listeningBufferSeconds <= 0) return;
+            
+            const toSend = listeningBufferSeconds;
+            listeningBufferSeconds = 0; // clear immediate buffer
+
+            try {
+                const res = await fetch('/api/session/listening', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ seconds: toSend })
+                });
+                const data = await res.json();
+                state.session = data;
+                updateListeningTimerDisplay();
+            } catch (err) {
+                console.error("Listening update failed, returning seconds to buffer:", err);
+                listeningBufferSeconds += toSend; // restore on failure
+            }
+        }
+
+        function pauseListeningAudio() {
+            isListeningPlaying = false;
+            document.getElementById("btn-listening-play").innerHTML = `<i class="fa-solid fa-play"></i> Resume Stream`;
+            
+            if (listeningTimerInterval) {
+                clearInterval(listeningTimerInterval);
+                listeningTimerInterval = null;
+            }
+            if ("speechSynthesis" in window) {
+                window.speechSynthesis.cancel();
+            }
+            
+            document.querySelectorAll(".essay-sentence").forEach(el => el.classList.remove("speaking-active"));
+            
+            // Immediately sync remaining time to database
+            flushListeningBuffer();
+        }
+
+        function stopListeningAudio() {
+            pauseListeningAudio();
+            sentenceIndex = 0;
+            document.getElementById("btn-listening-play").innerHTML = `<i class="fa-solid fa-play"></i> Initialize Stream`;
+        }
+
+        function jumpToSentence(idx) {
+            const wasPlaying = isListeningPlaying;
+            pauseListeningAudio();
+            sentenceIndex = idx;
+            if (wasPlaying) {
+                startListeningAudio();
+            } else {
+                document.querySelectorAll(".essay-sentence").forEach(el => el.classList.remove("speaking-active"));
+                const target = document.getElementById(`essay-sent-${idx}`);
+                if (target) target.classList.add("speaking-active");
+            }
+        }
+
+        function speakNextSentence() {
+            if (!isListeningPlaying) return;
+
+            if (sentenceIndex >= sentencesToRead.length) {
+                stopListeningAudio();
+                return;
+            }
+
+            document.querySelectorAll(".essay-sentence").forEach(el => el.classList.remove("speaking-active"));
+            
+            const currentSpan = document.getElementById(`essay-sent-${sentenceIndex}`);
+            if (currentSpan) {
+                currentSpan.classList.add("speaking-active");
+                currentSpan.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+
+            const sentenceText = sentencesToRead[sentenceIndex];
+            const utterance = new SpeechSynthesisUtterance(sentenceText);
+            utterance.lang = "en-US";
+            
+            const speedSel = document.getElementById("listening-speed").value;
+            utterance.rate = parseFloat(speedSel);
+
+            utterance.onend = function() {
+                if (isListeningPlaying) {
+                    sentenceIndex++;
+                    speakNextSentence();
+                }
+            };
+
+            utterance.onerror = function() {
+                if (isListeningPlaying) {
+                    pauseListeningAudio();
+                }
+            };
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function updateListeningSpeed() {
+            if (isListeningPlaying) {
+                pauseListeningAudio();
+                startListeningAudio();
+            }
+        }
+
+
+        // ----------------------------------------------------
+        // VIEW: CONFIGURATION (SETTINGS) BINDINGS
+        // ----------------------------------------------------
+        
+        function initSettingsView() {
+            document.getElementById("cfg-quota-new").value = state.config.quotaNew;
+            document.getElementById("cfg-quota-rev").value = state.config.quotaReview;
+
+            const container = document.getElementById("cfg-focus-grid");
+            container.innerHTML = "";
+
+            const categories = [
+                { id: "environment", name: "Ecosystems & Geosciences", code: "EC-01" },
+                { id: "education", name: "Cognitive Science & Pedagogy", code: "CG-02" },
+                { id: "technology", name: "Information Systems & Tech", code: "IT-03" },
+                { id: "society", name: "Sociology & Demographics", code: "SO-04" },
+                { id: "economics", name: "Macroeconomics & Commerce", code: "EC-05" },
+                { id: "health", name: "Biological Sciences & Wellness", code: "BI-06" }
+            ];
+
+            categories.forEach(cat => {
+                const isSelected = state.config.focusCategories.includes(cat.id);
+                const label = document.createElement("label");
+                label.className = "domain-checkbox-card" + (isSelected ? " selected" : "");
+                label.innerHTML = `
+                    <input type="checkbox" value="${cat.id}" ${isSelected ? "checked" : ""} onchange="toggleFocusCategory(this)">
+                    <div class="checkbox-custom-indicator"><i class="fa-solid fa-check"></i></div>
+                    <div class="info">
+                        <span class="name">${cat.name}</span>
+                        <span class="code">${cat.code}</span>
+                    </div>
+                `;
+                container.appendChild(label);
+            });
+        }
+
+        function toggleFocusCategory(checkbox) {
+            const catId = checkbox.value;
+            const card = checkbox.closest(".domain-checkbox-card");
+            
+            if (checkbox.checked) {
+                card.classList.add("selected");
+                if (!state.config.focusCategories.includes(catId)) {
+                    state.config.focusCategories.push(catId);
+                }
+            } else {
+                card.classList.remove("selected");
+                state.config.focusCategories = state.config.focusCategories.filter(id => id !== catId);
+            }
+            saveConfigSettings();
+        }
+
+        async function saveConfigSettings() {
+            const qNew = parseInt(document.getElementById("cfg-quota-new").value);
+            const qRev = parseInt(document.getElementById("cfg-quota-rev").value);
+
+            try {
+                const res = await fetch('/api/settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        quotaNew: qNew,
+                        quotaReview: qRev,
+                        focusCategories: state.config.focusCategories
+                    })
+                });
+                const data = await res.json();
+                state.config = data.config;
+
+                renderPriorityPanel();
+                updateGlobalStatsDisplay();
+            } catch (err) {
+                console.error("Config save failed", err);
+            }
+        }
+
+        async function injectCustomWord() {
+            const spell = document.getElementById("add-word-spell").value.trim();
+            const cat = document.getElementById("add-word-category").value;
+            const pos = document.getElementById("add-word-pos").value.trim();
+            const def = document.getElementById("add-word-definition").value.trim();
+            const sentence = document.getElementById("add-word-sentence").value.trim();
+            const sentenceCn = document.getElementById("add-word-sentence-cn").value.trim();
+            const collText = document.getElementById("add-word-collocations").value.trim();
+            const synText = document.getElementById("add-word-synonyms").value.trim();
+
+            if (!spell || !def || !sentence) {
+                alert("Please fill in English Spelling, Chinese Translation and Academic Sentence.");
+                return;
+            }
+
+            const newWord = {
+                word: spell,
+                pos: pos || "n.",
+                category: cat,
+                definition: def,
+                sentence: sentence,
+                sentence_cn: sentenceCn,
+                collocations: collText ? collText.split(",").map(s => s.trim()) : [],
+                synonyms: synText ? synText.split(",").map(s => s.trim()) : []
+            };
+
+            try {
+                const res = await fetch('/api/word/inject', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newWord)
+                });
+                const data = await res.json();
+                
+                if (data.success) {
+                    state.corpus.push(data.word);
+
+                    document.getElementById("add-word-spell").value = "";
+                    document.getElementById("add-word-pos").value = "";
+                    document.getElementById("add-word-definition").value = "";
+                    document.getElementById("add-word-sentence").value = "";
+                    document.getElementById("add-word-sentence-cn").value = "";
+                    document.getElementById("add-word-collocations").value = "";
+                    document.getElementById("add-word-synonyms").value = "";
+
+                    alert(`Token '${spell}' compiled successfully into index!`);
+                    updateGlobalStatsDisplay();
+                }
+            } catch (err) {
+                console.error("Failed to compile custom token:", err);
+            }
+        }
+
+        async function triggerFactoryReset() {
+            if (confirm("Are you sure you want to trigger a complete system wipe? All progress matrices and custom inputs will be lost.")) {
+                try {
+                    await fetch('/api/system/reset', { method: 'POST' });
+                    location.reload();
+                } catch (err) {
+                    console.error("Reset failed", err);
+                }
+            }
+        }
+
+        // ------------------ App Entry Point ------------------
+        window.onload = function() {
+            apiLoadDatabase().then(() => {
+                switchView("dashboard");
+            });
+        };
+
+    </script>
+</body>
+</html>

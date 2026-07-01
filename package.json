@@ -1,0 +1,13 @@
+{
+  "name": "sys-lexicon",
+  "version": "3.2.0",
+  "description": "Academic Lexicon & Language Processing Workspace",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2"
+  }
+}
